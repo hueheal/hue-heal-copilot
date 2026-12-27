@@ -63,4 +63,4 @@ const TIERS = [
 ];
 /* height in cm, used to line products up at believable sizes */
 const CM = { aid: 18, bank: 12, box1: 12, box2: 29, box3: 42, can: 40, co: 6, filter: 26, fire: 24, flask: 37, frio: 17, games: 17, gen: 43, head: 7, hwb: 50, lantern: 14, meals: 19, radio: 15, solar: 60, stove: 24, thermo: 8, throw: 60, torch: 5, ups: 16, warmer: 22 };
-const RATIO = { aid: .84, bank: .6, box1: 2.07, box2: .92, box3: 1.05, can: .97, co: 2.11, filter: .35, fire: .66, flask: .32, frio: .73, games: .64, gen: 1.03, head: 2.38, hwb: .97, lantern: .66, meals: .68, radio: 1.2, solar: 2.03, stove: .59, thermo: .77, throw: .91, torch: 2.6, ups: 1.06, warmer: .8 };
+const RATIO = { aid: .84, bank: .6, box1: 2.07, box2: .92, box3: 1.05, can: .97, co: 2.11, filter: .35, fire: .66, flask: .32, frio: .73, games: .64, gen: 1.03, head: 2.38, hwb: .97, lantern: .67, meals: .68, radio: 1.2, solar: 2.03, stove: .59, thermo: .77, throw: .91, torch: 2.6, ups: 1.06, warmer: .8 };

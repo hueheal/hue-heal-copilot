@@ -14,7 +14,7 @@ function lineup(items, label, W = 1000, H = 560) {
   const plan = n => { const rows = Array.from({ length: n }, () => []); let x = 0;
     all.forEach(o => { rows[Math.min(n - 1, Math.floor(x / total * n))].push(o); x += o.h * o.r; });
     const R = rows.filter(r => r.length), tall = R.reduce((a, r, k) => a + r[0].h * (k ? over : 1), 0);
-    return { R, k: Math.min(H * .88 / tall, ...R.map(r => (W * .92 - gap * (r.length - 1)) / wide(r))) }; };
+    return { R, k: Math.min(H * .88 / tall, H / 48, ...R.map(r => (W * .92 - gap * (r.length - 1)) / wide(r))) }; };
   const { R, k } = [1, 2, 3].map(plan).reduce((a, b) => b.k > a.k * 1.05 ? b : a);
   const tall = R.reduce((a, r, n) => a + r[0].h * k * (n ? over : 1), 0); let base = (H - tall) * .6;
   const out = R.map((l, n) => { base += l[0].h * k * (n ? over : 1); const mid = []; l.forEach((o, m) => m % 2 ? mid.push(o) : mid.unshift(o)); let x = (W - wide(l) * k - gap * (l.length - 1)) / 2;
