@@ -15,20 +15,53 @@ Prices are UK guide **retail** prices, December 2026, not trade quotes.
 | Room lantern | BioLite AlpenGlow 500 | £80 | £72 to £98; 5 hours high, 200 hours low |
 | Strong torch | Ledlenser P7 Core | £65 | £60 to £70; 25 hours low (retailer figure) |
 | Hands-free head torch | Petzl Tikkina | £22 | £15 to £24; **100 hours on low not confirmed** |
-| Big flask | Stanley Classic 1.4 litre | £55 | £44 to £65; one independent test measured 55°C after 4 hours |
-| Carbon monoxide alarm | FireAngel FA3322 | £40 | £40 at Wickes, 10-year battery |
+| Big flask | Stanley Classic 1.4 litre | £61 | £61 to £65 on Stanley's UK site; one independent test measured 55°C after 4 hours |
 | Wind-up radio | Duronic Apex | £30 | from £29.99 |
+
+| Folding solar panel | EcoFlow 160W Lightweight | £169 | £169 at EcoFlow UK |
+| Flame-free candles | Lights4fun TruGlow slim trio | £18 | £17.99 at Lights4fun |
+| Long hot water bottle | YUYU, fleece cover | £38 | £38 at YUYU |
+| Wool blanket | TBCo recycled wool, blue waffle | £89 | £89 at TBCo. 70% recycled wool, 30% mixed fibres |
+| Ready meals | Wayfayrer, six pouches | £36 | £5.95 each at Base Camp Food |
+| Fast-boil stove | Jetboil Zip 0.8 litre | £130 | £129.99 at Base Camp Food; boils in 120 seconds |
+| Water carrier | Sea to Summit Watercell X, 10 litre | £45 | £45 in grey at Base Camp Food |
+| Filter bottle | LifeStraw Go 1 litre | £49 | £49.45 at Base Camp Food |
+| Fridge thermometer | ETI 52mm dial | £3 | £3 at ETI |
+| First aid kit | Lifesystems Trek | £20 | £19.99 at Lifesystems |
+| Fire blanket | FireAngel AngelEye 1 × 1 metre | £16 | £15.95 at Sam Turner |
+| Bottle warmer | Tommee Tippee travel warmer | £15 | £14.99 at Tommee Tippee |
+| Game | You Can't Say Umm, Big Potato | £10 | from £9.99 at Big Potato |
 
 ## Still to check with a supplier
 
-Price and claims for these come from general knowledge: solar panel, heated throw, candles,
-hot water bottle, wool blanket, ready meals, stove, water carrier, filter bottle, fridge thermometer,
-first aid kit, fire blanket, medicine cooler, bottle warmer and games. Also the generator's
-"about 8 hours a tank".
+- **Cordless heated seat** (Stoov Big Hug XL, £140): the maker's site shows 139.95, but the currency was not confirmed.
+- **Carbon monoxide alarm** (X-Sense XC01-R, £30): the maker's site shows 20.99, currency not confirmed. £30 is our estimate. Confirm it meets the UK alarm standard (EN 50291) before selling it; this is a safety item.
+- **Medicine cooler** (FRIO): price and the 45-hour figure.
+- **Generator**: "about 8 hours a tank".
+
+## Photos
+
+**Get permission before launch.** The product photos belong to the makers and shops below. They are fine for a private preview, not for a public shop. Trade accounts usually include a media pack you may use. Swap files in `img/p/` and keep the same names.
+
+| Source | Products |
+|---|---|
+| EcoFlow | power boxes, solar panel |
+| Balmers GM | generator |
+| Scan | Wi-Fi keeper |
+| Anker, BioLite, Ledlenser, Petzl | pocket charger, lantern, torch, head torch |
+| Lights4fun, Stoov, YUYU, TBCo | candles, heated seat, hot water bottle, blanket |
+| Stanley, LifeStraw, ETI, Lifesystems | flask, filter bottle, thermometer, first aid kit |
+| Base Camp Food | ready meals, stove, water carrier |
+| Sam Turner, X-Sense, Evaq8 | fire blanket, carbon monoxide alarm, radio |
+| FRIO, Tommee Tippee, Big Potato | medicine cooler, bottle warmer, game |
+
+The water carrier photo shows all four sizes; the bundle includes one 10 litre carrier. The Anker photo is model A1689 and the radio photo is a red Duronic wind-up model; check both match the models you buy.
+
+Home photos in `img/l/` are from Unsplash, which allows free commercial use. They show example homes, not customers.
 
 ## Rebranding
 
-- **Repackage first.** Selling genuine branded goods inside an Offgrid box is the simpler route. The shop shows each real maker for this reason. The illustrations show an own-brand look; use real photos before launch.
+- **Repackage first.** Selling genuine branded goods inside an Offgrid box is the simpler route. The shop shows each real maker for this reason.
 - **Own-branding needs a deal.** You can't put your logo on EcoFlow or Honda goods without their agreement. Ask white-label (OEM) factories for equivalents.
 - **Your name makes you the manufacturer.** Under UK rules, selling electrical goods under your own name gives you the manufacturer's duties: safety assessment, declaration of conformity, UKCA or CE marking and records. See [GOV.UK](https://www.gov.uk/guidance/ukca-marking-roles-and-responsibilities).
 - **Batteries and gas** have special shipping rules. Check courier terms before promising delivery. Gas is not included in any bundle.
