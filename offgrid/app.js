@@ -12,7 +12,7 @@ const BOXES = ['box1', 'box2', 'box3'];
 const KEY = 'offgrid-bundles-2';
 const fresh = b => ({ items: { ...b.items }, runs: [...b.runs], people: b.people });
 const OWN = { id: 'build', name: 'Your own bundle', line: 'We’ve started you off with three good things', story: 'Add what you need, take out what you don’t. The price, the savings and how long it lasts all update as you go.', people: 2, runs: ['wifi', 'lamp'], items: { box1: 1, lantern: 1, bank: 1 } };
-let S = { kits: {}, cart: [], cat: 'all', find: null, hour: 9, demo: 'family-home', calc: 'fridge', shelf: 'All', gift: { amount: 125, custom: '', flip: false, to: '', from: '', msg: '', email: '', date: '' } };
+let S = { kits: {}, cart: [], open: true, cat: 'all', find: null, hour: 9, demo: 'family-home', calc: 'fridge', shelf: 'All', gift: { amount: 125, custom: '', flip: false, to: '', from: '', msg: '', email: '', date: '' } };
 const get = id => id === 'build' ? OWN : BUNDLES.find(b => b.id === id);
 const kit = id => S.kits[id] || (S.kits[id] = fresh(get(id)));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
@@ -41,7 +41,7 @@ const card = (b, tag) => { const ids = Object.keys(b.items), n = ids.length; ret
 <h3>${b.name}</h3><p>${b.line}</p><div class="facts"><span><b>${lastsLine(b)[0]}</b>${lastsLine(b)[1]}</span><b>${gbp(price(b.items))}</b></div></a>`; };
 const GROUPS = ['Power', 'Light', 'Warmth', 'Food and water', 'Safety', 'Care and calm'];
 const shelf = () => `<div class="pills" style="margin-bottom:24px">${['All', ...GROUPS].map((g, n) => `<button data-a="shelf" data-i="${g}" id="shelf-${n}" aria-pressed="${g === S.shelf}">${g}</button>`).join('')}</div><ul class="shelf">${Object.entries(PRODUCTS).filter(([, q]) => S.shelf === 'All' || q.group === S.shelf).map(([i, q]) => `<li class="prod"><div class="box">${pic(i)}<button class="plus" data-a="toBuild" data-i="${i}" id="tb-${i}" aria-label="Add ${q.name} to your own bundle">${icon('plus')}</button></div><h3>${q.name}</h3><p>${q.maker}</p><b>${gbp(q.price)}</b></li>`).join('')}</ul>`;
-const step = (id, n, min = 0, max = 20, label = '') => `<span class="step"><button data-a="less" data-i="${id}" id="less-${id}" aria-label="One less ${label}" ${n <= min ? 'disabled' : ''}>−</button><output>${n}</output><button data-a="more" data-i="${id}" id="more-${id}" aria-label="One more ${label}" ${n >= max ? 'disabled' : ''}>+</button></span>`;
+const step = (id, n, min = 0, max = 20, label = '', pre = '') => `<span class="step"><button data-a="less" data-i="${id}" id="${pre}less-${id}" aria-label="One less ${label}" ${n <= min ? 'disabled' : ''}>−</button><output>${n}</output><button data-a="more" data-i="${id}" id="${pre}more-${id}" aria-label="One more ${label}" ${n >= max ? 'disabled' : ''}>+</button></span>`;
 
 function calc() {
   const d = DEVICES[S.calc], h = BOXES.map(b => d.big && b === 'box1' ? 0 : PRODUCTS[b].wh * USABLE / d.w), top = Math.max(...h);
@@ -80,6 +80,35 @@ const sel = (id, label, opts, v) => `<label for="${id}">${label}<select id="${id
 const finder = c => { const f = S.find || {}; return `<form class="find ${c || ''}" id="find">${sel('f-home', 'Your home', [['flat', 'Flat or a room'], ['house', 'House'], ['away', 'Cabin, van or remote']], f.home)}${sel('f-who', 'Who it’s for', [['me', 'Just me'], ['us', 'A couple or friends'], ['kids', 'Children or a baby'], ['care', 'Someone who needs care'], ['work', 'Working from home']], f.who)}${sel('f-ready', 'Be ready for', [[1, 'One evening'], [2, 'A full day'], [3, 'Several days']], f.ready)}<button class="btn">Find my bundle</button></form>`; };
 const match = f => BUNDLES.map(b => ({ b, s: (b.homes.includes(f.home) ? 3 : 0) + (b.who.includes(f.who) ? 4 : 0) - Math.abs(b.ready - f.ready) - b.who.indexOf(f.who) * .1 })).filter(x => x.b.homes.includes(f.home) || x.b.who.includes(f.who)).sort((a, b) => b.s - a.s).slice(0, 4).map(x => x.b);
 
+/* ---------- the floating panel on bundle pages ---------- */
+/* what changed since the last tap, so the panel can say so */
+let was = null, diff = {};
+const facts = id => { const k = kit(id), it = k.items; return { id, hours: runtime(it, k.runs), saved: total(it) - price(it), n: count(it) }; };
+const compare = id => { const now = facts(id); diff = was?.id === id ? { hours: now.hours - was.hours, saved: now.saved - was.saved, from: was.n } : { from: now.n }; was = now; };
+const chip = (d, f) => d && Math.abs(d) >= .5 ? `<span class="chip2 ${d > 0 ? '' : 'down'}">${d > 0 ? '+' : '−'}${f(Math.abs(d))}</span>` : '';
+const SLOTS = SAVINGS[0][0];
+const panes = n => `<span class="panes" role="img" aria-label="${Math.min(n, SLOTS)} of ${SLOTS} items towards the full saving">${Array.from({ length: SLOTS }, (_, i) => `<i class="${i < n ? 'on' : ''} ${i < n && i >= diff.from ? 'new' : ''}"></i>`).join('')}</span>`;
+
+function lasts(id) {
+  const k = kit(id), it = k.items, P = k.people, H = runtime(it, k.runs), box = BOXES.some(x => it[x]), L = lit(it), ch = sum(it, 'charges') / P, w = sum(it, 'litres') / (3 * P), m = sum(it, 'meals'), f = m / (2 * P);
+  const rows = [['Light', L / 24, L ? `${L} hours` : 'None yet'], ['Phones', ch || (box ? 3 : 0), ch ? `${half(ch)} ${ch === 1 ? 'day' : 'days'}` : box ? 'Covered' : 'No charger'],
+    ['Water', w, w ? hoursText(w * 24) : 'None packed'], ['Food', f, m ? f < 1 ? plural(m, 'meal') : `${half(f)} ${f < 1.5 ? 'day' : 'days'}` : 'None packed']];
+  return `<section class="lasts"><h2>How long it lasts for ${plural(P, 'person', 'people')}</h2><p class="price">${H ? hoursText(H) : 'No power yet'}${chip(diff.hours, hoursText)}</p><p class="small">${H ? names(k.runs) + ', non-stop' : box ? 'Choose what to keep on' : 'Add a power box to run things from a socket'}</p>
+<ul>${rows.map(([t, d, v]) => `<li><span>${t}</span><span class="track"><i data-w="${t}" style="width:${Math.min(100, d / 3 * 100)}%"></i></span><b>${v}</b></li>`).join('')}</ul></section>`;
+}
+function panel(id, p = '') {
+  const it = kit(id).items, n = count(it), full = total(it), now = price(it), r = rate(it), next = [...SAVINGS].reverse().find(([m]) => n < m), locked = Object.keys(it).some(i => PRODUCTS[i].needsCO);
+  const least = next && Math.floor(full * next[1]);
+  const say = !next ? `That’s the full ${r * 100}% off, on this and anything else you add` : `Add ${next[0] - n} more to save ${next[1] * 100}%${n ? `, at least ${gbp(least)}` : ''}`;
+  return `<section class="side"><div class="cost"><p class="price">${gbp(now)}${r ? `<span class="was">${gbp(full)}</span>` : ''}</p>${r ? `<p class="saving ${diff.saved ? 'bump' : ''}">Saving ${gbp(full - now)}</p>` : ''}</div>
+<div class="tiers">${panes(n)}<ul>${diff.saved ? `<li class="moved">${chip(diff.saved, x => gbp(Math.round(x)) + (diff.saved > 0 ? ' saved' : ''))}</li>` : ''}${[...SAVINGS].reverse().map(([m, s]) => `<li class="${n >= m ? 'on' : ''}" style="grid-column:${m}">${s * 100}% off</li>`).join('')}</ul></div>
+<p class="small next">${say}</p>
+<div class="got"><button data-a="items" id="${p}items" aria-expanded="${S.open}" aria-controls="${p}list"><span>${plural(n, 'item')} in your bundle</span>${icon('down')}</button>
+<ul id="${p}list" ${S.open ? '' : 'hidden'}>${[...BOXES.filter(i => it[i]), ...Object.keys(it).filter(i => !BOXES.includes(i))].map(i => { const q = PRODUCTS[i]; return `<li data-item="${i}">${pic(i)}<span>${q.name}<small>${gbp(q.price * it[i])}</small></span>${step(i, it[i], i === 'co' && locked ? 1 : 0, BOXES.includes(i) ? 1 : 20, q.name, p + 'r-')}</li>`; }).join('') || '<li><span>Nothing here yet.</span></li>'}</ul></div>
+<button class="btn leaf wide" data-a="buy" id="${p}buy" ${n ? '' : 'disabled'}>Add to basket</button><button class="link" data-a="reset" id="${p}reset">Start again</button></section>`;
+}
+const drawSheet = () => { const id = route()[1]; if (!id) return $('#sheet').close(); $('#sheet').innerHTML = `<header><h2>Your bundle</h2><button class="link" data-a="unsheet" id="unsheet">Close</button></header>${lasts(id)}${panel(id, 'm-')}`; };
+
 /* ---------- pages ---------- */
 const PAGES = {
   home: () => `<section class="hero">${photo('hero', 'A modern house at dusk with its lights on')}<div class="in"><div class="say"><h1>The power’s out. You’re fine.</h1><p class="lead">Light, heat, power and food in one box, picked for your home. We’ll tell you how long it lasts in hours, not watts.</p></div>
@@ -87,42 +116,33 @@ const PAGES = {
 <section class="wrap sec"><div class="head"><h2>Which one sounds like you?</h2><a class="btn line" href="#bundles">All ${BUNDLES.length} bundles ${icon('arrow')}</a></div><div class="grid swipe">${['one-bed', 'family-home', 'residence', 'night-feed', 'cabin', 'slow-evening'].map(i => card(get(i))).join('')}</div></section>
 <section class="panel forest"><div class="wrap sec">${calc()}</div></section>
 <section class="wrap sec"><div class="head"><div><h2>Good kit, from names you know</h2><p class="lead soft">Tap plus on anything here and it goes into your own bundle.</p></div><a class="btn" href="#build">Build your own</a></div>${shelf()}</section>
-<section class="wrap" style="padding-bottom:clamp(48px,7vw,96px)"><div class="head"><div><h2>Packed for opening in the dark</h2><p class="lead soft">The first thing your hand finds is a light. Everything else is in the order you’ll need it.</p></div></div>
+<section class="wrap" style="padding-bottom:clamp(48px,7vw,96px)"><div class="unbox forest"><div><h2>Packed for opening in the dark</h2><p class="lead soft">Look for the lit window. The first thing your hand finds is a light, and everything else is in the order you’ll need it.</p></div>${carton()}</div>
 <ol class="trays">${[['First minute', 'A light, and a card that says what to do and who to call.', { head: 1, torch: 1 }], ['First evening', 'Power, warmth, the news and something hot to drink.', { box1: 1, flask: 1, radio: 1, lantern: 1 }], ['Next few days', 'Water, food and first aid, tucked underneath.', { can: 1, meals: 1, aid: 1, filter: 1 }]].map(([t, d, i]) => `<li><h3>${t}</h3><p>${d}</p>${lineup(i, t, 620, 400)}</li>`).join('')}</ol></section>
-<section class="wrap" style="padding-bottom:clamp(48px,7vw,96px)"><div class="duo"><div class="forest"><h2>Make it yours</h2><p class="soft">Start small or go all in. Three items save 5%. Six or more save 10%.</p><a class="btn leaf" href="#build">Start building ${icon('arrow')}</a>${lineup({ gen: 1, box2: 1, flask: 1, lantern: 1, aid: 1, stove: 1, torch: 1 }, 'A mix of items from the shop', 800, 520)}</div>
+<section class="wrap" style="padding-bottom:clamp(48px,7vw,96px)"><div class="duo"><div class="forest"><h2>Make it yours</h2><p class="soft">Start small or go all in. Three items save 5%. Six or more save 10%.</p><a class="btn leaf" href="#build">Start building ${icon('arrow')}</a>${packed({ box2: 1, flask: 1, lantern: 1, aid: 1, stove: 1, hwb: 1, meals: 1 }, 'An open Offgrid Bundles box, packed with kit', 800, 560)}</div>
 <div class="skyb"><h2>Give someone a safe night</h2><p class="soft">For a first flat, a new baby, or a parent who lives alone.</p><a class="btn" style="background:#123c2c;color:#fff" href="#gift-cards">Send a gift card ${icon('arrow')}</a><div class="stack">${giftCard(25)}${giftCard(60)}${giftCard(125)}</div></div></div></section>`,
 
   bundles: () => {
     const f = S.find, list = f ? match(f) : BUNDLES.filter(b => S.cat === 'all' || b.cat === S.cat);
     return `<section class="wrap" style="padding-block:28px 80px"><h1 style="margin-bottom:28px">${f ? 'Your best matches' : S.cat === 'all' ? 'Find your bundle' : CATS.find(c => c[0] === S.cat)[1]}</h1>${finder('solo')}<div class="pills" style="margin-block:24px">${CATS.map(([k, t]) => `<button data-a="cat" data-i="${k}" id="cat-${k}" aria-pressed="${!f && k === S.cat}">${t}</button>`).join('')}</div>
-<div class="grid">${list.map((b, i) => card(b, f && !i ? 'Best match' : '')).join('')}<a class="card own" href="#build"><h3>Build your own</h3><p>Nothing quite right? Pick every item yourself and watch the price and hours change.</p><span class="btn leaf">Start building ${icon('arrow')}</span>${lineup({ box1: 1, lantern: 1, flask: 1, can: 1, aid: 1, torch: 1 }, 'Items for your own bundle', 760, 400)}</a></div></section>`;
+<div class="grid">${list.map((b, i) => card(b, f && !i ? 'Best match' : '')).join('')}<a class="card own" href="#build"><h3>Build your own</h3><p>Nothing quite right? Pick every item yourself and watch the price and hours change.</p><span class="btn leaf">Start building ${icon('arrow')}</span>${packed({ box1: 1, lantern: 1, flask: 1, can: 1, aid: 1, hwb: 1 }, 'An open Offgrid Bundles box, packed with kit', 760, 480)}</a></div></section>`;
   },
 
   kit: id => {
-    const b = get(id), k = kit(id), it = k.items, n = count(it), full = total(it), now = price(it), H = runtime(it, k.runs), box = BOXES.filter(x => it[x]), P = k.people;
-    const L = lit(it), ch = sum(it, 'charges'), li = sum(it, 'litres'), meals = sum(it, 'meals'), next = [...SAVINGS].reverse().find(([m]) => n < m), locked = Object.keys(it).some(i => PRODUCTS[i].needsCO);
-    const days = [['Light', L / 24, L ? `${L} hours` : 'No light yet', L ? `On low, about ${plural(Math.round(L / 5), 'evening')}` : 'Add a lantern or torch'],
-      ['Power', H / 24, H ? hoursText(H) : 'No power box', H ? names(k.runs) + ', non-stop' : 'Add one below'],
-      ['Phones', ch ? ch / P : box.length ? 3 : 0, ch ? `${half(ch / P)} ${ch / P === 1 ? 'day' : 'days'}` : box.length ? 'Covered' : 'No charger', ch ? 'One charge a day each' : box.length ? 'Charge from the power box' : 'Add a pocket charger'],
-      ['Drinking water', li / (3 * P), li ? hoursText(li / (3 * P) * 24) : 'None packed', li ? '3 litres a day each' : 'Fill bottles from the tap'],
-      ['Food', meals / (2 * P), meals ? (meals / (2 * P) < 1 ? plural(meals, 'meal') : `${half(meals / (2 * P))} ${meals / (2 * P) < 1.5 ? 'day' : 'days'}`) : 'None packed', meals ? 'Two meals a day each' : 'Use your cupboards first']];
+    const b = get(id), k = kit(id), it = k.items, n = count(it), box = BOXES.filter(x => it[x]), P = k.people, H = runtime(it, k.runs), locked = Object.keys(it).some(i => PRODUCTS[i].needsCO), saved = total(it) - price(it);
     const row = (i, inn) => { const q = PRODUCTS[i], lock = i === 'co' && locked && it.co === 1; return `<li class="item">${pic(i)}<div><h3>${q.name} <small>${q.maker}</small></h3><p>${q.does}</p><p class="l">${q.lasts}</p>${lock ? '<p>Stays in while you have a generator or stove.</p>' : ''}</div><div class="act"><span>${gbp(q.price)}</span>${inn ? step(i, it[i], lock ? 1 : 0, 20, q.name) : `<button class="add" data-a="more" data-i="${i}" id="more-${i}" aria-label="Add ${q.name}">Add</button>`}</div></li>`; };
     const inside = Object.keys(it).filter(i => !BOXES.includes(i)), rest = Object.keys(PRODUCTS).filter(i => !it[i] && !BOXES.includes(i));
-    const priceTag = `${now < full ? `<span class="was">${gbp(full)}</span>` : ''}${gbp(now)}`;
-    return `<div class="wrap" style="padding-top:8px"><a class="link" href="#bundles">${icon('back')}All bundles</a><div class="show ${id === 'build' ? 'one' : ''}" style="margin-top:8px"><div class="stagep">${lineup(it, 'What is in ' + b.name, id === 'build' ? 1300 : 760, id === 'build' ? 500 : 680)}</div>${id === 'build' ? '' : photo(id, b.name)}</div>
+    return `<div class="wrap" style="padding-top:8px"><a class="link" href="#bundles">${icon('back')}All bundles</a><div class="show ${id === 'build' ? 'one' : ''}" style="margin-top:8px"><div class="stagep">${id === 'build' ? packed(it, 'Your box, with everything you have picked', 1100, 520) : lineup(it, 'What is in ' + b.name, 760, 680)}</div>${id === 'build' ? '' : photo(id, b.name)}</div>
 <div class="cols"><div><h1>${b.name}</h1><p class="lead" style="font-weight:600">${b.line}</p><p class="soft" style="margin-top:8px">${b.story}</p>
 ${b.care ? '<p class="warn">If someone relies on medical equipment, treat this as a back-up, not a plan. Ask their clinic what to do in a power cut, and join the free Priority Services Register through your energy supplier.</p>' : ''}
-<section class="block"><div class="head" style="margin:0"><h2>How long it lasts</h2><div style="display:flex;align-items:center;gap:12px;font-weight:600">People ${step('people', P, 1, 8, 'person')}</div></div>
-<ul class="long">${days.map(([t, d, v, s]) => `<li><div><h3>${t}</h3><small>${s}</small></div><b>${v}</b><div class="track"><i style="width:${Math.min(100, d / 3 * 100)}%"></i></div></li>`).join('')}</ul><p class="scale small soft"><span>Now</span><span>1 day</span><span>2 days</span><span>3 days+</span></p></section>
+<div class="only-m">${lasts(id)}</div>
+<section class="block"><div class="head" style="margin:0"><h2>How many people?</h2>${step('people', P, 1, 8, 'person')}</div><p class="soft">We count 3 litres of water, two meals and one phone charge a day for each person.</p></section>
 <section class="block"><h2>What do you want to keep on?</h2><p class="soft">${box.length ? 'Fewer things means more hours.' : 'Add a power box below to run things from a socket.'}</p><div class="checks">${Object.entries(DEVICES).map(([d, v]) => `<button data-a="run" data-i="${d}" id="run-${d}" aria-pressed="${k.runs.includes(d)}" ${allowed(it, d) ? '' : 'disabled'}>${v.name}</button>`).join('')}</div>${box.length && !allowed(it, 'fridge') ? '<p class="small soft" style="margin-top:10px">Fridges and electric blankets need a medium or large box.</p>' : ''}
 ${it.gen ? `<p class="warn">${box.length ? 'The generator refills the power box, so you can keep going for as long as you have petrol.' : 'With no power box, things only stay on while the generator is running.'} Run it outside only, well away from doors and windows, and never in a garage.</p>` : ''}${it.solar ? `<p class="small soft" style="margin-top:12px">${box.some(x => x !== 'box1') ? `Your solar will add roughly ${hoursText(it.solar * 500 / Math.max(1, watts(k.runs)))} of this on a sunny summer day, and much less in winter.` : 'The solar panel needs a medium or large box to refill.'}</p>` : ''}</section>
 <section class="block"><h2>Choose your power</h2><div class="sizes">${[null, ...BOXES].map(x => { const cur = x ? !!it[x] : !box.length, q = x && PRODUCTS[x], diff = (x ? q.price : 0) - box.reduce((a, y) => a + PRODUCTS[y].price * it[y], 0); return `<button data-a="box" data-i="${x || ''}" id="box-${x || 'none'}" aria-pressed="${cur}">${x ? pic(x) : '<i class="pic">None</i>'}${x ? q.name.replace(' power box', '') : 'No box'}<small>${cur ? 'In your bundle' : (diff < 0 ? '−' : '+') + gbp(Math.abs(diff))}</small></button>`; }).join('')}</div>${box.length ? `<p class="small soft" style="margin-top:12px">${PRODUCTS[box[0]].maker}. ${PRODUCTS[box[0]].does}</p>` : ''}</section>
 <section class="block"><h2>In your bundle</h2><ul>${inside.map(i => row(i, 1)).join('') || '<li class="item"><p>Nothing here yet. Add something below.</p></li>'}</ul></section>
 <section class="block"><h2>Add more</h2>${GROUPS.map(g => { const l = rest.filter(i => PRODUCTS[i].group === g); return l.length ? `<h3 class="g">${g}</h3><ul>${l.map(i => row(i)).join('')}</ul>` : ''; }).join('')}</section></div>
-<aside class="side"><p class="price">${priceTag}</p><div class="save"><i style="width:${Math.min(100, n / 6 * 100)}%"></i></div><p class="small">${next ? `Add ${next[0] - n} more to save ${next[1] * 100}%` : 'You’re getting the full 10% bundle saving'}</p>
-<div class="sum"><div><span>${plural(n, 'item')}</span><span>${gbp(full)}</span></div>${rate(it) ? `<div style="color:var(--leaf);font-weight:600"><span>Bundle saving, ${rate(it) * 100}%</span><span>−${gbp(full - now)}</span></div>` : ''}</div>
-<button class="btn leaf wide" data-a="buy" id="buy" ${n ? '' : 'disabled'}>Add to basket</button><button class="link" data-a="reset" id="reset">Start again</button></aside></div></div>
-<div class="mob"><div><p class="price">${priceTag}</p><p class="small soft">${H ? hoursText(H) + ' of power' : plural(n, 'item')}</p></div><button class="btn leaf" data-a="buy" id="buy2" ${n ? '' : 'disabled'}>Add to basket</button></div>`;
+<aside class="rail" id="rail" aria-label="Your bundle so far">${lasts(id)}${panel(id)}</aside></div></div>
+<div class="mob"><button class="peek" data-a="sheet" id="peek" aria-label="See what’s in your bundle"><span class="price">${gbp(price(it))}${icon('down')}</span><span class="small">${[H ? hoursText(H) : plural(n, 'item'), saved ? 'saving ' + gbp(saved) : ''].filter(Boolean).join(', ')}</span>${panes(n)}</button><button class="btn leaf" data-a="buy" id="buy2" ${n ? '' : 'disabled'}>Add to basket</button></div>`;
   },
 
   'gift-cards': () => { const g = S.gift; return `<section class="wrap" style="padding-block:28px 80px"><h1>Give them a safe night in</h1><p class="lead soft" style="margin-bottom:32px">They choose the bundle that fits their home. The card changes colour with the amount.</p><div class="gift"><form id="gift">
@@ -137,7 +157,7 @@ ${it.gen ? `<p class="warn">${box.length ? 'The generator refills the power box,
 <p class="small soft" style="margin-top:28px">Food advice from <a href="https://www.gov.uk/government/publications/food-safety-in-a-power-cut-advice-for-consumers/food-safety-in-a-power-cut-advice-for-consumers">GOV.UK</a>. More on getting ready from <a href="https://www.citizensadvice.org.uk/consumer/energy/energy-supply/problems-with-your-energy-supply/prepare-for-a-power-cut/">Citizens Advice</a>.</p></section>
 <section class="panel forest"><div class="wrap sec">${calc()}</div></section><section class="wrap sec faq"><h2>Fair questions</h2><div>${[['Can I run the kettle?', 'Only on the large box, and it uses a lot. Boil water early and fill a flask instead. It keeps drinks hot with no power at all.'], ['Is a power box safe indoors?', 'Yes. It’s a large battery: silent, no fumes, no fuel. Keep it dry and leave space around it. Generators are different and must stay outside.'], ['Do I need to look after it?', 'Twice a year, when the clocks change, top up the batteries and check the dates on food and first aid.'], ['What if I rent?', 'Nothing needs fitting or wiring. Everything is freestanding and moves with you.'], ['Can I plug it into my house wiring?', 'No. Plug appliances straight into the box. Never feed a generator or battery into a wall socket; it can kill you or an engineer.']].map(([q, a]) => `<details><summary>${q}</summary><p class="soft">${a}</p></details>`).join('')}</div></section>`,
 
-  checkout: () => S.cart.length ? `<section class="wrap" style="padding-top:28px"><h1>Your order</h1><div class="cols"><ul class="order">${S.cart.map(l => `<li>${thumb(l)}<div><h3>${l.qty > 1 ? l.qty + ' × ' : ''}${esc(l.name)}</h3><p class="soft">${esc(detail(l))}</p></div><b>${gbp(line(l))}</b></li>`).join('')}</ul><aside class="side"><p class="soft">Total</p><p class="price">${gbp(cartTotal())}</p><p class="sum">This is a preview of the shop, so it stops here. Card payment and delivery still need connecting, and nothing has been ordered.</p><a class="btn leaf wide" href="#bundles">Keep looking</a></aside></div></section>`
+  checkout: () => S.cart.length ? `<section class="wrap" style="padding-top:28px"><h1>Your order</h1><div class="cols"><div><ul class="order">${S.cart.map((l, i) => `<li>${thumb(l)}<div><h3>${l.qty > 1 ? l.qty + ' × ' : ''}${esc(l.name)}</h3>${l.gift ? inside(l) : `<p class="soft">${lastsLine({ items: l.items, runs: l.runs || get(l.id).runs }).join('. ')}</p>`}</div><b>${gbp(line(l))}</b>${l.gift ? '' : inside(l, i)}</li>`).join('')}</ul>${S.cart.some(l => !l.gift) ? `<div class="unbox forest arrive"><div><h2>What to look for on the doorstep</h2><p class="soft">A green box with one lit window. Keep it somewhere you can reach in the dark, and open it from the top.</p></div>${carton()}</div>` : ''}</div><aside class="side"><p class="soft">Total</p><p class="price">${gbp(cartTotal())}</p>${cartSaved() ? `<p class="saving" style="margin-top:14px">Saving ${gbp(cartSaved())}</p>` : ''}<p class="sum">This is a preview of the shop, so it stops here. Card payment and delivery still need connecting, and nothing has been ordered.</p><a class="btn leaf wide" href="#bundles">Keep looking</a></aside></div></section>`
     : `<section class="wrap" style="padding-block:28px 80px"><h1>Your basket is empty</h1><p class="lead soft" style="margin-bottom:32px">Here are three easy places to start.</p><div class="grid">${['one-bed', 'family-home', 'houseshare'].map(i => card(get(i))).join('')}</div></section>`
 };
 const giftAmount = () => S.gift.custom ? Math.round(+S.gift.custom) || 0 : S.gift.amount;
@@ -149,14 +169,17 @@ function drawGift() {
 }
 
 /* ---------- basket ---------- */
-const thumb = l => l.gift ? giftCard(l.amount) : l.id === 'build' ? pic(Object.keys(l.items)[0]) : photo(l.id);
+const thumb = l => l.gift ? giftCard(l.amount) : l.id === 'build' ? `<span class="pic mini">${packed(l.items, '', 420, 400)}</span>` : photo(l.id);
 const line = l => (l.gift ? l.amount : price(l.items) + (l.wrap ? GIFT_BOX : 0)) * l.qty;
 const cartTotal = () => S.cart.reduce((a, l) => a + line(l), 0);
-const detail = l => l.gift ? `To ${l.to}, from ${l.from}${l.date ? '. Sends ' + new Date(l.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : ''}` : Object.entries(l.items).map(([i, n]) => (n > 1 ? n + ' × ' : '') + PRODUCTS[i].name).join(', ') + (l.wrap ? '. Gift boxed' : '');
+const detail = l => `To ${l.to}, from ${l.from}${l.date ? '. Sends ' + new Date(l.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : ''}`;
+const saved = l => l.gift ? 0 : (total(l.items) - price(l.items)) * l.qty;
+const cartSaved = () => S.cart.reduce((a, l) => a + saved(l), 0);
+const inside = (l, i) => l.gift ? `<p class="small soft">${esc(detail(l))}</p>` : `<details class="in" data-line="${i}" ${l.open ? 'open' : ''}><summary id="in-${i}">${plural(count(l.items), 'item')}${l.wrap ? ', gift boxed' : ''}</summary><ul>${Object.entries(l.items).map(([p, n]) => `<li>${pic(p)}<span>${n > 1 ? n + ' × ' : ''}${PRODUCTS[p].name}</span><span>${gbp(PRODUCTS[p].price * n)}</span></li>`).join('')}${rate(l.items) ? `<li class="off"><span>Bundle saving, ${rate(l.items) * 100}%</span><span>−${gbp(total(l.items) - price(l.items))}</span></li>` : ''}</ul></details>`;
 function drawCart() {
   $('#cart').innerHTML = `<div class="dr"><header><h2 style="font-size:26px">Your basket</h2><button class="link" data-a="close" id="close">Close</button></header>
-${S.cart.length ? `<ul>${S.cart.map((l, i) => `<li>${thumb(l)}<div><h3><span>${esc(l.name)}</span><span>${gbp(line(l))}</span></h3><p class="small soft">${esc(detail(l))}</p>${l.gift ? '' : `<label><input type="checkbox" data-a="wrap" data-i="${i}" id="wrap-${i}" ${l.wrap ? 'checked' : ''}>Gift box, ${gbp(GIFT_BOX)}</label>`}<div class="row"><span class="step"><button data-a="qty" data-i="${i}" data-d="-1" id="qm-${i}" aria-label="One less">−</button><output>${l.qty}</output><button data-a="qty" data-i="${i}" data-d="1" id="qp-${i}" aria-label="One more">+</button></span><button class="link" data-a="drop" data-i="${i}" id="drop-${i}">Remove</button></div></div></li>`).join('')}</ul>
-<footer><div class="row" style="font-size:20px;font-weight:800"><span>Total</span><span>${gbp(cartTotal())}</span></div><button class="btn leaf wide" style="margin-top:14px" data-a="checkout" id="go">Checkout</button></footer>` : `<div style="padding:28px 22px"><p>Nothing in here yet.</p><a class="btn" style="margin-top:16px" href="#bundles">Look at bundles</a></div>`}</div>`;
+${S.cart.length ? `<ul>${S.cart.map((l, i) => `<li>${thumb(l)}<div><h3><span>${esc(l.name)}</span><span>${gbp(line(l))}</span></h3>${l.gift ? inside(l) : `<label><input type="checkbox" data-a="wrap" data-i="${i}" id="wrap-${i}" ${l.wrap ? 'checked' : ''}>Gift box, ${gbp(GIFT_BOX)}</label>`}<div class="row"><span class="step"><button data-a="qty" data-i="${i}" data-d="-1" id="qm-${i}" aria-label="One less">−</button><output>${l.qty}</output><button data-a="qty" data-i="${i}" data-d="1" id="qp-${i}" aria-label="One more">+</button></span><button class="link" data-a="drop" data-i="${i}" id="drop-${i}">Remove</button></div></div>${l.gift ? '' : inside(l, i)}</li>`).join('')}</ul>
+<footer>${cartSaved() ? `<div class="row green"><span>Bundle savings</span><span>−${gbp(cartSaved())}</span></div>` : ''}<div class="row" style="font-size:20px;font-weight:600"><span>Total</span><span>${gbp(cartTotal())}</span></div><button class="btn leaf wide" style="margin-top:14px" data-a="checkout" id="go">Checkout</button></footer>` : `<div style="padding:28px 22px"><p>Nothing in here yet.</p><a class="btn" style="margin-top:16px" href="#bundles">Look at bundles</a></div>`}</div>`;
 }
 let tt; const toast = m => { $('#toast').textContent = m; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 2600); };
 
@@ -169,11 +192,20 @@ function top_() {
   $('#tabs').innerHTML = [['home', 'Home', 'home'], ['bundles', 'Bundles', 'grid'], ['build', 'Build', 'plus'], ['gift-cards', 'Gifts', 'gift'], ['guide', 'Guide', 'book']].map(([h, t, i]) => `<a href="#${h}" ${a(h)}>${icon(i)}${t}</a>`).join('');
   document.body.classList.toggle('kit', pg === 'kit');
 }
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
 function draw(jump) {
   const f = document.activeElement?.id, bars = [...document.querySelectorAll('.pills')].map(e => e.scrollLeft), [pg, id] = route();
+  const wide = {}, keep = ['rail', 'list', 'sheet', 'm-list'].map(x => [x, document.getElementById(x)?.scrollTop || 0]);
+  document.querySelectorAll('[data-w]').forEach(e => { wide[e.dataset.w] = e.style.width; });
+  if (id) compare(id); else was = null;
   $('#main').innerHTML = PAGES[pg](id); top_();
+  if ($('#sheet').open) drawSheet();
+  if (id && !jump) {
+    keep.forEach(([x, y]) => { const e = document.getElementById(x); if (e) e.scrollTop = y; });
+    if (!calm.matches) document.querySelectorAll('[data-w]').forEach(e => { const a = wide[e.dataset.w]; if (a && a !== e.style.width) e.animate({ width: [a, e.style.width] }, { duration: 450, easing: 'ease-out' }); });
+  }
   if (pg === 'home') drawHero(); if (pg === 'gift-cards') drawGift();
-  if (jump) scrollTo(0, 0); else { if (f && f !== 'main') document.getElementById(f)?.focus({ preventScroll: true }); document.querySelectorAll('.pills').forEach((e, i) => { e.scrollLeft = bars[i] || 0; }); }
+  if (jump) scrollTo(0, 0); else { if (f && f !== 'main') (document.getElementById(f) || (id && $($('#sheet').open ? '#m-items' : '#items')))?.focus({ preventScroll: true }); document.querySelectorAll('.pills').forEach((e, i) => { e.scrollLeft = bars[i] || 0; }); }
   document.title = pg === 'home' ? 'Offgrid Bundles' : (id ? get(id).name : $('h1').textContent) + ' · Offgrid Bundles';
   save();
 }
@@ -182,11 +214,18 @@ const A = {
   cat: i => { S.cat = i; S.find = null; draw(); },
   amount: i => { S.gift.amount = +i; S.gift.custom = ''; draw(); }, flip: () => { S.gift.flip = !S.gift.flip; drawGift(); },
   shelf: i => { S.shelf = i; draw(); },
-  toBuild: i => { const k = kit('build'), co = k.items.co; k.items[i] = Math.min(20, (k.items[i] || 0) + 1); tidy(k); save(); toast(`${PRODUCTS[i].name} added${!co && k.items.co && i !== 'co' ? ', with a carbon monoxide alarm' : ''}. Your bundle is ${gbp(price(k.items))}`); },
-  cart: () => { drawCart(); $('#cart').showModal(); }, close: () => $('#cart').close(),
+  toBuild: i => { const k = kit('build'), co = k.items.co; k.items[i] = Math.min(20, (k.items[i] || 0) + 1); tidy(k); save(); toast(`${PRODUCTS[i].name} added${!co && k.items.co && i !== 'co' ? ', with a carbon monoxide alarm' : ''}. Your bundle is ${gbp(price(k.items))}${rate(k.items) ? `, saving ${gbp(total(k.items) - price(k.items))}` : ''}`); },
+  items: () => { S.open = !S.open; draw(); },
+  sheet: () => { drawSheet(); $('#sheet').showModal(); }, unsheet: () => $('#sheet').close(),
+  cart: () => { $('#sheet').close(); drawCart(); $('#cart').showModal(); }, close: () => $('#cart').close(),
   checkout: () => { $('#cart').close(); location.hash = 'checkout'; },
   drop: i => { S.cart.splice(i, 1); after(); }, wrap: i => { S.cart[i].wrap = !S.cart[i].wrap; after(); },
   qty: (i, d) => { S.cart[i].qty = Math.min(20, S.cart[i].qty + +d.d); if (S.cart[i].qty < 1) S.cart.splice(i, 1); after(); }
+};
+/* bring the item just changed into view in the panel, and tell screen readers the new totals */
+const show = (i, id) => {
+  document.querySelectorAll(`[data-item="${i}"]`).forEach(li => { const ul = li.parentElement, y = li.offsetTop; if (y < ul.scrollTop || y + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = y - 8; li.classList.add('hit'); });
+  const x = facts(id); $('#live').textContent = `${gbp(price(kit(id).items))}${x.saved ? `, saving ${gbp(x.saved)}` : ''}. ${x.hours ? hoursText(x.hours) + ' of power.' : ''}`;
 };
 const after = () => { const f = document.activeElement?.id; drawCart(); draw(); document.getElementById(f)?.focus(); };
 const K = {   /* actions on the open kit */
@@ -197,17 +236,17 @@ const K = {   /* actions on the open kit */
   reset: (k, _, id) => { S.kits[id] = fresh(get(id)); }
 };
 document.addEventListener('click', e => {
-  if (e.target.id === 'cart') return $('#cart').close();
+  if (e.target.id === 'cart' || e.target.id === 'sheet') return e.target.close();
   if (e.target.closest('#cart a')) $('#cart').close();
   const t = e.target.closest('[data-a]'); if (!t) return;
   const { a, i } = t.dataset, id = route()[1];
   if (a === 'buy') {
     const b = get(id), k = kit(id), same = JSON.stringify(k.items) === JSON.stringify(b.items);
     const name = b.name + (same || id === 'build' ? '' : ', your version'), key = JSON.stringify(k.items), old = S.cart.find(l => l.id === id && JSON.stringify(l.items) === key);
-    if (old) old.qty++; else S.cart.push({ id, name, items: { ...k.items }, qty: 1 });
+    if (old) old.qty++; else S.cart.push({ id, name, items: { ...k.items }, runs: [...k.runs], qty: 1 });
     draw(); return A.cart();
   }
-  if (K[a]) { const k = kit(id); K[a](k, i, id); const had = k.items.co; if (a !== 'reset') tidy(k); draw(); if (!had && k.items.co && i !== 'co' && a === 'more') toast('Added a carbon monoxide alarm to keep you safe'); return; }
+  if (K[a]) { const k = kit(id); K[a](k, i, id); const had = k.items.co; if (a !== 'reset') tidy(k); draw(); show(i, id); if (!had && k.items.co && i !== 'co' && a === 'more') toast('Added a carbon monoxide alarm to keep you safe'); return; }
   A[a]?.(i, t.dataset);
 });
 document.addEventListener('input', e => {
@@ -215,12 +254,13 @@ document.addEventListener('input', e => {
   if (id === 'hour') { S.hour = +e.target.value; drawHero(); save(); }
   if (id.startsWith('g-')) { const k = id.slice(2); S.gift[k] = e.target.value; S.gift.flip = k === 'msg' || k === 'from'; if (k === 'custom') document.querySelectorAll('[data-a=amount]').forEach(b => b.ariaPressed = !e.target.value && +b.dataset.i === S.gift.amount); drawGift(); save(); }
 });
+document.addEventListener('toggle', e => { const l = S.cart[e.target.dataset?.line]; if (l) { l.open = e.target.open; save(); } }, true);
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'find') { S.find = { home: $('#f-home').value, who: $('#f-who').value, ready: +$('#f-ready').value }; route()[0] === 'bundles' ? draw() : location.hash = 'bundles'; }
   if (e.target.id === 'gift') { const g = S.gift; S.cart.push({ gift: true, name: 'Gift card', amount: giftAmount(), to: g.to, from: g.from, msg: g.msg, email: g.email, date: g.date, qty: 1 }); S.gift = { ...g, flip: false, to: '', msg: '', email: '', date: '' }; draw(); A.cart(); }
 });
-addEventListener('hashchange', () => { if (location.hash === '#main') return; draw(true); $('#main').focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { if (location.hash === '#main') return; $('#sheet').close(); draw(true); $('#main').focus({ preventScroll: true }); });
 
 $('#foot').innerHTML = `<div class="wrap"><div class="top"><div><a class="logo" href="#home">${mark}Offgrid Bundles</a><p style="margin-top:10px">Light, warmth and a full fridge, whatever the weather does.</p></div><ul>${[['bundles', 'All bundles'], ['build', 'Build your own'], ['gift-cards', 'Gift cards']].map(([h, t]) => `<li><a href="#${h}">${t}</a></li>`).join('')}</ul><ul>${[['guide', 'Power-cut guide'], ['care-at-home', 'Care at Home'], ['cabin', 'The Cabin']].map(([h, t]) => `<li><a href="#${h}">${t}</a></li>`).join('')}</ul></div><p class="small">Prices are guide prices and times are estimates. Brand names belong to their owners, who are not partners of this shop.</p></div>`;
 const start = d => { if (!d?.cart) try { d = JSON.parse(localStorage.getItem(KEY)); } catch { } if (d?.cart) S = { ...S, ...d }; draw(); };
