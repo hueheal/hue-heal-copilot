@@ -1,6 +1,6 @@
 /* Saves the guides and the shop's own files on the phone, so they open with no internet.
    Change V whenever the site is updated: node guides/make.cjs does it for you. */
-const V = 'offgrid-e836c5c7';
+const V = 'offgrid-5dc49b27';
 const CORE = ['./', 'index.html', 'styles.css', 'catalogue.js', 'info.js', 'guides.js', 'art.js', 'app.js', 'guides/', 'guides/index.html', 'guides/all-guides.pdf', 'img/l/guide.webp', 'brand/logo/icon/favicon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('offgrid-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
