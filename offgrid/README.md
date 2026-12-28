@@ -6,6 +6,10 @@ It is separate from the Hue & Heal Co-pilot app in the rest of this repository.
 | File | What it holds |
 |---|---|
 | `catalogue.js` | Products, prices, bundles and discount levels. Edit this for most changes. |
+| `info.js` | The plain-English pop-up text for every product |
+| `guides.js` | Every guide, written once |
+| `guides/` | The offline page and PDFs, made from `guides.js` |
+| `sw.js`, `manifest.webmanifest` | Save the guides on the phone and allow Add to Home Screen |
 | `art.js` | Logo, icons, bundle group photos and the gift card |
 | `img/p/`, `img/l/` | Product cutouts and home photos |
 | `app.js` | Pages, sums, basket and gift cards |
@@ -22,6 +26,16 @@ It is separate from the Hue & Heal Co-pilot app in the rest of this repository.
 **To swap a home photo,** replace the file in `img/l/` with the same name.
 
 See `SOURCING.md` for the real products behind each item.
+
+## Guides and offline use
+
+Run `node guides/make.cjs` after changing any page, script or guide. It remakes the PDFs and offline page, and tells phones there is an update.
+
+Offline use needs the real site to be on https. After one visit, the guides open with no internet. Safari can clear saved pages after a week without a visit, so the site also offers a PDF and a home screen icon.
+
+Check the guides twice a year against the sources listed under each one. The electricity prices are for January to March 2027.
+
+**Adding a product:** add it to `catalogue.js` (with `CM` and `RATIO`), add its explanation to `info.js`, and put its photo in `img/p/`.
 
 ## Brand suite
 

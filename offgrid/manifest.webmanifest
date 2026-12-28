@@ -1,0 +1,14 @@
+{
+  "name": "Offgrid guides",
+  "short_name": "Offgrid",
+  "description": "Power-cut guides that open with no internet.",
+  "start_url": "guides/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#123c2c",
+  "theme_color": "#123c2c",
+  "icons": [
+    { "src": "brand/logo/icon/app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "brand/logo/icon/app-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
