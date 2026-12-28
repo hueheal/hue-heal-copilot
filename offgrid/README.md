@@ -22,3 +22,12 @@ It is separate from the Hue & Heal Co-pilot app in the rest of this repository.
 **To swap a home photo,** replace the file in `img/l/` with the same name.
 
 See `SOURCING.md` for the real products behind each item.
+
+## Brand suite
+
+`brand/` holds the logo pack, print files, social images and `brand/index.html`, the guide that explains them.
+The logo is four window panes: three dark, the bottom right one lit. Keep it that way in every version.
+
+To remake everything, from `brand/`: `python3 make_logos.py source/RedHatDisplay.ttf`, then `node source/make.cjs`.
+Box labels read their names, contents and hours from the shop, so run it again after changing `catalogue.js`.
+`brand/preview/` holds small copies used only by the guide.

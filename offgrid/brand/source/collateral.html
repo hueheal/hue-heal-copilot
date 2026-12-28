@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><title>Offgrid Bundles collateral</title><style>
+@font-face{font-family:D;src:url(RedHatDisplay.ttf);font-weight:300 900}@font-face{font-family:T;src:url(RedHatText.ttf);font-weight:300 700}
+*{box-sizing:border-box;margin:0;padding:0}body{font:400 10pt/1.4 T;color:#123c2c;-webkit-print-color-adjust:exact}h1,h2,h3,.d{font-family:D;font-weight:500;letter-spacing:-.03em;line-height:1.03}img{display:block}ol,ul{list-style:none}
+.p{position:relative;overflow:hidden;display:none;break-after:page;background:#fff}.p>*{position:absolute}
+.forest{background:#123c2c;color:#fff}.leaf{background:#c5f25c}.sky{background:#cfe8f1}.mist{background:#eaf2ee}
+/* pt/mm for print, px for screen */
+.cf,.cb{width:111mm;height:154mm}.cf img{left:15mm;top:15mm;width:46mm}.cf h1{left:14mm;bottom:14mm;font-size:57pt}
+.cb h2{left:11mm;top:11mm;font-size:21pt}.cb ol{left:11mm;right:11mm;top:25mm}.cb li{display:grid;grid-template-columns:9mm 1fr;padding:2.6mm 0;border-top:.3mm solid #c9d9d0;font-size:9.4pt;line-height:1.32}.cb li b{font:500 15pt/1 D}.cb strong{display:block;font:600 11.5pt/1.2 D}.cb .x{left:0;right:0;bottom:0;background:#123c2c;color:#fff;padding:5mm 11mm 8mm;display:flex;gap:5mm;align-items:center;font-size:9.4pt}.cb .x b{font:500 34pt/1 D;color:#c5f25c}
+.lb{width:156mm;height:106mm}.lb .k{left:10mm;top:10mm;height:9mm}.lb h1{left:10mm;top:30mm;width:86mm;font-size:31pt}.lb .t{left:10mm;top:45mm;width:76mm;font-size:11pt}.lb .h{left:10mm;bottom:10mm}.lb .h b{display:block;font:500 40pt/1 D;letter-spacing:-.04em;color:#c5f25c}.lb .h span{font-size:10pt}.lb ul{left:98mm;right:0;top:0;bottom:0;background:#fff;color:#123c2c;padding:10mm 9mm;font-size:8.6pt;line-height:1.25}.lb ul h3{font-size:12pt;margin-bottom:3mm}.lb li{padding:1.15mm 0;border-top:.25mm solid #dbe6e0;display:flex;justify-content:space-between}
+.st{width:66mm;height:66mm}.st img{left:20mm;top:14mm;width:26mm}.st p{left:0;right:0;bottom:11mm;text-align:center;font:500 13pt/1.05 D;letter-spacing:-.02em}
+.b1,.b2{width:91mm;height:61mm}.b1 img{width:23mm;left:34mm;top:19mm}.b2 h3{left:10mm;top:10mm;font-size:16pt}.b2 .r{left:10mm;top:17.5mm;font-size:8.5pt}.b2 .c{left:10mm;bottom:10mm;font-size:8.5pt;line-height:1.5}.b2 img{right:10mm;bottom:10.5mm;width:11mm}
+.lh{width:210mm;height:297mm}.lh .k{left:20mm;top:18mm;height:10mm}.lh .f{left:20mm;right:20mm;bottom:14mm;font-size:8pt;color:#53665d;border-top:.3mm solid #dbe6e0;padding-top:4mm}.lh .m{right:0;bottom:0}
+.po{width:1080px;height:1350px;font-size:34px}.po h1{left:76px;right:76px;top:80px;font-size:128px}.po .s{left:80px;font-size:38px;line-height:1.35;max-width:820px}.po .k{left:80px;bottom:76px;height:62px}
+.po .ph{inset:0;width:100%;height:100%;object-fit:cover}.po .sh{inset:0;background:linear-gradient(#082620cc,#08262010 50%,#082620b0)}
+.sy{width:1080px;height:1920px}.sy h1{left:84px;top:250px;font-size:168px}.sy .mk{left:84px;bottom:520px;width:460px}.sy .k{left:84px;bottom:260px;height:72px}
+.og{width:1200px;height:630px}.og h1{left:70px;top:70px;font-size:104px;max-width:900px}.og .k{left:72px;bottom:66px;height:54px}.og .mk{right:70px;bottom:66px;width:300px}
+.cv{width:1500px;height:500px}.cv .bg{inset:0;width:100%;height:100%;object-fit:cover}
+</style><body></body><script>
+const q=new URLSearchParams(location.search).get('n'),L='../logo/',logo=(w,c='k')=>`<img class="${c}" src="${L}horizontal/logo-${w}.svg">`,sym=(w,c='')=>`<img class="${c}" src="${L}symbol/symbol-${w}.svg">`,B=window.BUNDLE_DATA||[];
+const P={
+ 'open-first-card':()=>`<section class="p cf forest">${sym('colour-on-forest')}<h1>Open<br>this first</h1></section><section class="p cb"><h2>The power’s out. Do this.</h2><ol>${[['Turn on a light','It’s at the top of the box.'],['Switch off what was running','Hob, iron, heaters. Leave one lamp switched on, so you know when the power is back.'],['Call 105','It’s free. Report the cut and ask how long it will last. England, Scotland and Wales only.'],['Keep the fridge shut','It stays cold for about 4 hours. Above 8°C, eat it within 4 hours or throw it away.'],['Keep generators and gas stoves outside','They make a gas that kills and that you can’t smell. Never use them indoors.']].map(([a,b],i)=>`<li><b>${i+1}</b><span><strong>${a}</strong>${b}</span></li>`).join('')}</ol><div class="x"><b>999</b><span>If anyone is in danger, or relies on medical equipment that is about to stop.</span></div></section>`,
+ 'box-labels':()=>B.map(b=>`<section class="p lb forest">${logo('colour-on-forest')}<h1>${b.name}</h1><p class="t">${b.line}</p><p class="h"><b>${b.hours}</b><span>${b.what}</span></p><ul><h3>In this box</h3>${b.items.map(([n,t])=>`<li><span>${t}</span><b>${n}</b></li>`).join('')}</ul></section>`).join(''),
+ 'seal-sticker':()=>`<section class="p st leaf">${sym('white-light')}<p>There’s a light<br>on top</p></section>`,
+ 'business-card':()=>`<section class="p b1 forest">${sym('colour-on-forest')}</section><section class="p b2"><h3>Your name</h3><p class="r">Your role</p><p class="c">Phone number<br>Email address<br>Website</p>${sym('colour')}</section>`,
+ 'letterhead':()=>`<section class="p lh">${logo('colour')}<p class="f">Offgrid Bundles. Add your company number, registered address and contact details here.</p></section>`,
+ 'post-hours':()=>`<section class="p po forest"><h1>A shut fridge stays cold for about 4 hours.</h1><p class="s" style="top:610px;max-width:600px">Then what? See how long each bundle keeps it running.</p><img src="../../img/p/box2.webp" style="right:60px;bottom:90px;width:440px">${logo('colour-on-forest')}</section>`,
+ 'post-home':()=>`<section class="p po" style="color:#fff"><img class="ph" src="../../img/l/hero.webp" style="object-position:58% 50%"><div class="sh"></div><h1>The power’s out. You’re fine.</h1>${logo('colour-on-forest')}</section>`,
+ 'post-gift':()=>`<section class="p po sky"><h1 style="font-size:112px">For the friend who just got the keys</h1><p class="s" style="top:470px">A gift card for a safe first night, from £10.</p><div id="g" style="left:80px;right:80px;top:590px"></div>${logo('white-light')}</section>`,
+ 'story':()=>`<section class="p sy forest"><h1>Light first. Then tea.</h1>${sym('colour-on-forest','mk')}<img class="k" src="${L}wordmark/wordmark-mono-white.svg"></section>`,
+ 'link-preview':()=>`<section class="p og forest"><h1>The power’s out. You’re fine.</h1><img class="k" src="${L}wordmark/wordmark-mono-white.svg">${sym('colour-on-forest','mk')}</section>`,
+ 'cover':()=>`<section class="p cv"><img class="bg" src="pattern.svg"></section>`};
+document.body.innerHTML=P[q]();document.querySelectorAll('.p').forEach(e=>e.style.display='block');
+</script></html>
